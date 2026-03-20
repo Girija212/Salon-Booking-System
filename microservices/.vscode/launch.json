@@ -1,0 +1,77 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-EurekaServerApplication<eureka-server>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.EurekaServerApplication",
+      "projectName": "eureka-server",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=58775 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=eureka-server"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-GatewayServerApplication<gateway-server>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.GatewayServerApplication",
+      "projectName": "gateway-server",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59000 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=gateway-server"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-UserServiceApplication<user-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.UserServiceApplication",
+      "projectName": "user-service",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59010 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=user-service"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-BookingServiceApplication<booking-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.BookingServiceApplication",
+      "projectName": "booking-service",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59020 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=booking-service"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-CategoryServiceApplication<category-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.CategoryServiceApplication",
+      "projectName": "category-service",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59030 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=category-service"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-PaymentServiceApplication<payment-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.PaymentServiceApplication",
+      "projectName": "payment-service",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59040 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=payment-service"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-ServiceOfferingApplication<service-offering>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.ServiceOfferingApplication",
+      "projectName": "service-offering",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59050 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=service-offering"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-SaloonServiceApplication<saloon-service>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.girija.SaloonServiceApplication",
+      "projectName": "saloon-service",
+      "vmArgs": "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=59060 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=saloon-service"
+    }
+  ]
+}
