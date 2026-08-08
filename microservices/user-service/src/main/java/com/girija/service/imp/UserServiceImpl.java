@@ -9,16 +9,18 @@ import com.girija.model.User;
 import com.girija.repository.UserRepository;
 import com.girija.service.UserService;
 
-import lombok.RequiredArgsConstructor;
-
 
 
 @Service
-@RequiredArgsConstructor
 
 public class UserServiceImpl implements UserService{
     
     private final UserRepository userRepository;
+
+    public UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     @Override
     public User createUser(User user) {
         return userRepository.save(user);

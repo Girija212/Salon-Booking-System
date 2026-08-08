@@ -100,6 +100,20 @@ services:
       MYSQL_ROOT_PASSWORD: Abc:.,052122
       MYSQL_DATABASE: servicesdb_yt
     networks:
+      - girija2122
+
+
+  keycloak:
+    image: keycloak/keycloak:22.0.3
+    container_name: keycloak
+    ports:
+      - "8080:8080"
+    command:
+      - "start-dev"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    networks:
       - girija2122            
 
   eurekaserver:
@@ -133,7 +147,7 @@ services:
       userdb:
         condition: service_healthy 
       eurekaserver:
-        condition: service_healthy  
+        condition: service_healthy
     environment:
       SPRING_APPLICATION_NAME: "user-service"
       SPRING_DATASOURCE_URL: "jdbc:mysql://userdb:3306/userdb_yt"
