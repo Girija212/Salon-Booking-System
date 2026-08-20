@@ -1,0 +1,326 @@
+
+services:
+  userdb:
+    image: mysql
+    container_name: userdb
+    ports:
+      - "3301:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: userdb_yt
+    networks:
+      - girija2122
+
+
+  bookingdb:
+    image: mysql
+    container_name: bookingdb
+    ports:
+      - "3302:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: bookingdb_yt
+    networks:
+      - girija2122 
+
+
+  categorydb:
+    image: mysql
+    container_name: categorydb
+    ports:
+      - "3303:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: categorydb_yt
+    networks:
+      - girija2122  
+
+
+  paymentdb:
+    image: mysql
+    container_name: paymentdb
+    ports:
+      - "3304:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: paymentdb_yt
+    networks:
+      - girija2122
+
+
+  saloondb:
+    image: mysql
+    container_name: saloondb
+    ports:
+      - "3305:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: saloondb_yt
+    networks:
+      - girija2122       
+
+
+
+  servicesdb:
+    image: mysql
+    container_name: servicesdb
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-pAbc:.,052122"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: Abc:.,052122
+      MYSQL_DATABASE: servicesdb_yt
+    networks:
+      - girija2122
+
+
+  keycloak:
+    image: keycloak/keycloak:22.0.3
+    container_name: keycloak
+    ports:
+      - "8080:8080"
+    command:
+      - "start-dev"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    networks:
+      - girija2122            
+
+  eurekaserver:
+    image: "girija2122/salon-eurekaserver-yt:v1"
+    container_name: eurekaserver
+    ports:
+      - "8070:8070"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8070/actuator/health"]
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122
+
+  user:
+    image: "girija2122/salon-user-yt:v1"
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9090/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: user
+    depends_on: 
+      userdb:
+        condition: service_healthy 
+      eurekaserver:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "user-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://userdb:3306/userdb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122    
+
+  
+  booking:
+    image: "girija2122/salon-booking-yt:v1"
+    ports:
+      - "9094:9094"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9094/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: booking
+    depends_on:
+      bookingdb:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy 
+    environment:
+      SPRING_APPLICATION_NAME: "booking-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://bookingdb:3306/bookingdb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122
+  
+
+  category:
+    image: "girija2122/salon-category-yt:v1"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9092/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: category
+    depends_on:
+      categorydb:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "category-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://categorydb:3306/categorydb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122    
+
+
+  payment:
+    image: "girija2122/salon-payment-yt:v1"
+    ports:
+      - "9095:9095"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9095/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: payment
+    depends_on:
+      paymentdb:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "payment-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://paymentdb:3306/paymentdb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122 
+
+
+  saloon:
+    image: "girija2122/salon-yt:v1"
+    ports:
+      - "9091:9091"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9091/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: saloon
+    depends_on:
+      saloondb:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "saloon-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://saloondb:3306/saloondb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122 
+
+
+  service-offering:
+    image: "girija2122/salon-service-offering-yt:v1"
+    ports:
+      - "9093:9093"
+    healthcheck:
+      test: "curl --fail --silent http://localhost:9093/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    container_name: service-offering
+    depends_on:
+      servicesdb:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "service-offering"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://servicesdb:3306/servicesdb_yt"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Abc:.,052122
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122
+
+
+  gatewayserver:
+    image: "girija2122/salon-gatewayserver-yt:v1"
+    container_name: gateway-server
+    ports:
+      - "5000:5000"
+    environment:
+      SPRING_APPLICATION_NAME: "gateway-server"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/  
+       -SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: "curl --fail --silent http://localhost:5000/actuator/health"
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - girija2122    
+
+   
+networks:
+  girija2122:
+    driver: bridge
