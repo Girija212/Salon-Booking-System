@@ -1,7 +1,5 @@
 package com.girija.service;
 
-
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,9 +21,8 @@ import com.girija.payload.request.SignupDto;
 import com.girija.payload.request.UserRequest;
 import com.girija.payload.response.TokenResponse;
 
-
 @Service
-public class KeyclockService {
+public class KeycloakService {
 
     private static final String KEYCLOAK_BASE_URL  = "http://localhost:8080";
     private static final String KEYCLOAK_ADMIN_API = KEYCLOAK_BASE_URL + "/admin/realms/master/users";
@@ -33,27 +30,25 @@ public class KeyclockService {
     private static final String CLIENT_ID          = "salon-booking-client";
     private static final String CLIENT_SECRET      = "VKCyzrsHiKO5AK2DjKdNfEcPkvOU6IHg";
     private static final String GRANT_TYPE         = "password";
-    private static final String scope              = "openid email profile";
-    private static final String username           = "admin@gmail.com";
-    private static final String password           = "admin";
-    private static final String clientId           = "2561f886-2f67-4c5e-aa17-4be26b1a383a";
-    
+    private static final String SCOPE              = "openid email profile";
+    private static final String ADMIN_USERNAME     = "admin@gmail.com";
+    private static final String ADMIN_PASSWORD     = "admin";
+    private static final String CLIENT_UUID        = "2561f886-2f67-4c5e-aa17-4be26b1a383a";
+
     private final RestTemplate restTemplate;
-    
-    public KeyclockService(RestTemplate restTemplate) {
+
+    public KeycloakService(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
     public void createUser(SignupDto signupDto) throws Exception {
+        String accessToken = getAdminAccessToken(
+                ADMIN_USERNAME,
+                ADMIN_PASSWORD,
+                GRANT_TYPE,
+                null
+        ).getAccessToken();
 
-        String ACCESS_TOKEN = getAdminAccessToken(
-                username,
-                password,
-                GRANT_TYPE,null).getAccessToken();
-
-        System.out.println("access token: " + ACCESS_TOKEN);
-
-        
         Credential credential = new Credential();
         credential.setTemporary(false);
         credential.setType("password");
@@ -64,79 +59,63 @@ public class KeyclockService {
         userRequest.setEmail(signupDto.getEmail());
         userRequest.setEnabled(true);
         userRequest.setFirstName(signupDto.getFullName());
+
+        if (userRequest.getCredentials() == null) {
+            userRequest.setCredentials(new ArrayList<>());
+        }
         userRequest.getCredentials().add(credential);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(ACCESS_TOKEN);
+        headers.setBearerAuth(accessToken);
 
         HttpEntity<UserRequest> requestEntity = new HttpEntity<>(userRequest, headers);
-    
+
         try {
-            ResponseEntity<String> response = restTemplate.exchange(
+            restTemplate.exchange(
                     KEYCLOAK_ADMIN_API,
                     HttpMethod.POST,
                     requestEntity,
                     String.class
-            ); 
-            System.out.println("User created successfully!");
-            KeycloakUserDTO user=fetchFirstUserByUsername(
-                    signupDto.getUsername(),
-                    ACCESS_TOKEN
             );
-            KeycloakRole role=getRoleByName(
-                    clientId,
-                    ACCESS_TOKEN,
-                    signupDto.getRole().toString()
-            );
-            List<KeycloakRole> roles=new ArrayList<>();
+
+            KeycloakUserDTO user = fetchFirstUserByUsername(signupDto.getUsername(), accessToken);
+            KeycloakRole role = getRoleByName(CLIENT_UUID, accessToken, signupDto.getRole().toString());
+
+            List<KeycloakRole> roles = new ArrayList<>();
             roles.add(role);
-            assignRoleToUser(
-                    user.getId(),
-                    clientId,
-                    roles,
-                    ACCESS_TOKEN
-            );
 
+            assignRoleToUser(user.getId(), CLIENT_UUID, roles, accessToken);
         } catch (Exception e) {
-            // Handle HTTP 4xx errors
-            System.err.println("Client error: " + e.getMessage());
-            throw new Exception(e.getMessage());
-
+            throw new Exception(e.getMessage(), e);
         }
-
-
     }
 
     public TokenResponse getAdminAccessToken(String username,
-                                            String password,
-                                            String grantType,
-                                            String refreshToken) throws Exception {
+                                             String password,
+                                             String grantType,
+                                             String refreshToken) throws Exception {
 
-
-        // Set headers
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
 
         MultiValueMap<String, String> requestBody = new LinkedMultiValueMap<>();
         requestBody.add("client_id", CLIENT_ID);
         requestBody.add("client_secret", CLIENT_SECRET);
         requestBody.add("grant_type", grantType);
-        requestBody.add("scope", scope);
-        requestBody.add("username", username);
-        requestBody.add("password", password);
-        requestBody.add("refresh_token",refreshToken);
+        requestBody.add("scope", SCOPE);
 
-        // Create HTTP entity
+        if ("password".equals(grantType)) {
+            requestBody.add("username", username);
+            requestBody.add("password", password);
+        } else if ("refresh_token".equals(grantType) && refreshToken != null && !refreshToken.isBlank()) {
+            requestBody.add("refresh_token", refreshToken);
+        }
+
         HttpEntity<MultiValueMap<String, String>> requestEntity =
                 new HttpEntity<>(requestBody, headers);
 
-        // Send POST request
-
-
         try {
-
             ResponseEntity<TokenResponse> response = restTemplate.exchange(
                     TOKEN_URL,
                     HttpMethod.POST,
@@ -145,58 +124,42 @@ public class KeyclockService {
             );
             return response.getBody();
         } catch (Exception e) {
-
-            System.err.println("Client error: " + e.getMessage());
-            throw new Exception(e.getMessage());
-
+            throw new Exception(e.getMessage(), e);
         }
-
     }
 
-    public KeycloakRole getRoleByName(String clientId, String token,String role) throws Exception {
+    public KeycloakRole getRoleByName(String clientId, String token, String role) throws Exception {
+        String url = KEYCLOAK_BASE_URL + "/admin/realms/master/clients/" + clientId + "/roles/" + role;
 
-
-        // Endpoint URL
-        String url=KEYCLOAK_BASE_URL+"/admin/realms/master/clients/" +clientId+ "/roles/" +role;
-        // Create headers
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + token);
+        headers.setBearerAuth(token);
         headers.set("Accept", "application/json");
 
-        // Create the HTTP entity
         HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
 
         try {
-
             ResponseEntity<KeycloakRole> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     requestEntity,
-                    KeycloakRole.class,
-                    clientId,
-                    role
+                    KeycloakRole.class
             );
             return response.getBody();
         } catch (Exception e) {
-
-            System.err.println("Client error: " + e.getMessage());
-            throw new Exception(e.getMessage());
-
+            throw new Exception(e.getMessage(), e);
         }
     }
 
-    public KeycloakUserDTO fetchFirstUserByUsername(String username,String token) throws Exception {
-        String url = KEYCLOAK_BASE_URL+"/admin/realms/master/users?username=" + username;
+    public KeycloakUserDTO fetchFirstUserByUsername(String username, String token) throws Exception {
+        String url = KEYCLOAK_BASE_URL + "/admin/realms/master/users?username=" + username;
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(token);
 
-        // Create an HttpEntity with the headers
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         try {
-            // Send the GET request
             ResponseEntity<KeycloakUserDTO[]> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
@@ -204,82 +167,60 @@ public class KeyclockService {
                     KeycloakUserDTO[].class
             );
 
-            // Extract and return the first user object
             KeycloakUserDTO[] users = response.getBody();
             if (users != null && users.length > 0) {
-                return users[0]; // Return the first user
-            } else {
-                throw new Exception("No users found for username: " + username);
+                return users[0];
             }
-
+            throw new Exception("No users found for username: " + username);
         } catch (Exception e) {
-
-            throw new Exception("Failed to fetch user details: " + e.getMessage());
+            throw new Exception("Failed to fetch user details: " + e.getMessage(), e);
         }
     }
-
 
     public void assignRoleToUser(String userId,
                                  String clientId,
                                  List<KeycloakRole> roles,
                                  String token) throws Exception {
-        String url = KEYCLOAK_BASE_URL+"/admin/realms/master/users/" + userId +
+        String url = KEYCLOAK_BASE_URL + "/admin/realms/master/users/" + userId +
                 "/role-mappings/clients/" + clientId;
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(token);
 
-
         HttpEntity<List<KeycloakRole>> entity = new HttpEntity<>(roles, headers);
 
         try {
-
-            ResponseEntity<String> response = restTemplate.exchange(
+            restTemplate.exchange(
                     url,
                     HttpMethod.POST,
                     entity,
                     String.class
             );
-
-
-            response.getStatusCode();
-
         } catch (Exception e) {
-
-            throw new Exception("Failed to assign roles: " + e.getMessage());
+            throw new Exception("Failed to assign roles: " + e.getMessage(), e);
         }
     }
 
     public KeycloakUserinfo fetchUserProfileByJwt(String token) throws Exception {
-        System.out.println("keycloak profile token "+ token);
-        String url = KEYCLOAK_BASE_URL+"/realms/master/protocol/openid-connect/userinfo";
+        String url = KEYCLOAK_BASE_URL + "/realms/master/protocol/openid-connect/userinfo";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.add("Authorization",  token);
+        headers.setBearerAuth(token);
 
-
-        // Create an HttpEntity with the headers
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         try {
-            // Send the GET request
             ResponseEntity<KeycloakUserinfo> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     entity,
                     KeycloakUserinfo.class
             );
-
-            // Extract and return the first user object
             return response.getBody();
-
         } catch (Exception e) {
-            System.out.println("Failed to fetch user details: " + e.getMessage());
-            throw new Exception("Failed to fetch user details: " + e.getMessage());
+            throw new Exception("Failed to fetch user details: " + e.getMessage(), e);
         }
     }
-
-    
-    }
+}

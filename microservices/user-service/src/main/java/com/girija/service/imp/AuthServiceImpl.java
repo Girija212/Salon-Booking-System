@@ -10,26 +10,27 @@ import com.girija.payload.response.AuthResponse;
 import com.girija.payload.response.TokenResponse;
 import com.girija.repository.UserRepository;
 import com.girija.service.AuthService;
-import com.girija.service.KeyclockService;
+import com.girija.service.KeycloakService;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
-    private final KeyclockService keyclockService;
+    private final KeycloakService keycloakService;
 
-    public AuthServiceImpl(KeyclockService keycloakUserService, UserRepository userRepository) {
-        this.keyclockService = keycloakUserService;
+    public AuthServiceImpl(KeycloakService keycloakUserService, UserRepository userRepository) {
+        this.keycloakService = keycloakUserService;
         this.userRepository = userRepository;
     }
 
     @Override
     public AuthResponse login(String username, String password) throws Exception {
-        TokenResponse tokenResponse = keyclockService.getAdminAccessToken(
+        TokenResponse tokenResponse = keycloakService.getAdminAccessToken(
                 username,
                 password,
                 "password",
                 null);
+
         AuthResponse response = new AuthResponse();
         response.setTitle("Welcome Back " + username);
         response.setMessage("login success");
@@ -40,17 +41,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse signup(SignupDto req) throws Exception {
-        keyclockService.createUser(req);
+        keycloakService.createUser(req);
 
         User createdUser = new User();
         createdUser.setEmail(req.getEmail());
         createdUser.setCreatedAt(LocalDateTime.now());
-        createdUser.setFullname(req.getFullName());                                                                                                                                     
+        createdUser.setFullname(req.getFullName());
         createdUser.setUsername(req.getUsername());
         createdUser.setRole(req.getRole());
         userRepository.save(createdUser);
 
-        TokenResponse tokenResponse = keyclockService.getAdminAccessToken(
+        TokenResponse tokenResponse = keycloakService.getAdminAccessToken(
                 req.getUsername(),
                 req.getPassword(),
                 "password",
@@ -66,17 +67,16 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse getAccessTokenFromRefreshToken(String refreshToken) throws Exception {
-        TokenResponse tokenResponse = keyclockService.getAdminAccessToken(
+        TokenResponse tokenResponse = keycloakService.getAdminAccessToken(
                 null,
                 null,
                 "refresh_token",
                 refreshToken);
-        AuthResponse response = new AuthResponse();
 
+        AuthResponse response = new AuthResponse();
         response.setMessage("Access token received");
         response.setJwt(tokenResponse.getAccessToken());
         response.setRefresh_token(tokenResponse.getRefreshToken());
         return response;
     }
-
 }
