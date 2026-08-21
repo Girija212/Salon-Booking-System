@@ -27,6 +27,6 @@ eureka:
 keycloak:
   base-url: http://localhost:8080
   client-id: salon-booking-client
-  client-secret: VKCyzrsHiKO5AK2DjKdNfEcPkvOU6IHg
+  client-secret: V5zpHlIdnY8lsAJSXNp00RwvnxxLpciy
   admin-username: admin@gmail.com
   admin-password: admin

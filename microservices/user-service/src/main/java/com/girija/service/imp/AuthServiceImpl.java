@@ -36,6 +36,8 @@ public class AuthServiceImpl implements AuthService {
         response.setMessage("login success");
         response.setJwt(tokenResponse.getAccessToken());
         response.setRefresh_token(tokenResponse.getRefreshToken());
+        userRepository.findByEmail(username)
+                .ifPresent(user -> response.setRole(user.getRole()));
         return response;
     }
 
@@ -49,6 +51,7 @@ public class AuthServiceImpl implements AuthService {
         createdUser.setFullname(req.getFullName());
         createdUser.setUsername(req.getUsername());
         createdUser.setRole(req.getRole());
+        createdUser.setPassword(req.getPassword());
         userRepository.save(createdUser);
 
         TokenResponse tokenResponse = keycloakService.getAdminAccessToken(
@@ -62,6 +65,7 @@ public class AuthServiceImpl implements AuthService {
         response.setMessage("Register success");
         response.setJwt(tokenResponse.getAccessToken());
         response.setRefresh_token(tokenResponse.getRefreshToken());
+        response.setRole(createdUser.getRole());
         return response;
     }
 

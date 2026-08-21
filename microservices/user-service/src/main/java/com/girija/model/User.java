@@ -30,6 +30,7 @@ public class User {
 
     @NotBlank(message = "email is mandatory")
     @Email(message="Email should be valid")
+    @Column(unique = true, nullable = false)
     private String email;
 
     private String phone;
@@ -43,7 +44,7 @@ public class User {
     @UpdateTimestamp
     private LocalDateTime updateAt;
 
-    @NotBlank(message = "Password is mandatory")
+   @NotBlank(message = "Password is mandatory")
     private String password;
 
     public User() {
