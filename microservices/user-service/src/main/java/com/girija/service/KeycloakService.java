@@ -205,6 +205,13 @@ public class KeycloakService {
     public KeycloakUserinfo fetchUserProfileByJwt(String token) throws Exception {
         String url = KEYCLOAK_BASE_URL + "/realms/master/protocol/openid-connect/userinfo";
 
+        // The incoming value may already contain the "Bearer " prefix (it comes
+        // straight from the Authorization header). Strip it so setBearerAuth does
+        // not produce a malformed "Bearer Bearer <token>" header (causes 401).
+        if (token != null && token.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            token = token.substring(7).trim();
+        }
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(token);
